@@ -43,5 +43,7 @@ void	cheat_handle_vehicle_fast_exit ( struct vehicle_info *vehicle_info, float t
 void	cheat_handle_vehicle_repair_car ( struct vehicle_info *vehicle_info, float time_diff );
 void	cheat_handle_vehicle_spiderWheels ( vehicle_info *vinfo, float time_diff );
 void	cheat_handle_freezerot(vehicle_info *vinfo, float time_diff);
+void	cheat_handle_vehicle_gun_autoaim( struct vehicle_info *vinfo, double time_diff );
+bool	init_patchBikeFalloff ( void );
 void	CPhysical_ApplyGravity ( DWORD dwThis );
 CVector cheat_vehicle_getPositionUnder ( CVehicle *cveh );

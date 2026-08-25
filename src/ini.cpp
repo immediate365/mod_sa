@@ -310,7 +310,7 @@ static void ini_init ( void )
 
 	/* hp cheat */
 	if ( (ent = ini_register_entry("key_hp_cheat", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_hp_cheat, "insert" );
+		ini_register_data( ent, &set.key_hp_cheat, "&0" );
 	if ( (ent = ini_register_entry("hp_minimum", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.hp_minimum, "0.0" );
 	if ( (ent = ini_register_entry("hp_regen", TYPE_FLOAT)) != NULL )
@@ -330,13 +330,13 @@ static void ini_init ( void )
 
 	/* key anti freeze */
 	if ( (ent = ini_register_entry("key_anti_freeze", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_anti_freeze, "b" );
+		ini_register_data( ent, &set.key_anti_freeze, "&0" );
 
 	/* air brake */
 	if ( (ent = ini_register_entry("key_air_brake_mod", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_air_brake_mod, "rshift" );
+		ini_register_data( ent, &set.key_air_brake_mod, "&0" );
 	if ( (ent = ini_register_entry("key_air_brake_foot_mod", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_air_brake_foot_mod, "rshift" );
+		ini_register_data( ent, &set.key_air_brake_foot_mod, "&0" );
 	if ( (ent = ini_register_entry("key_air_brake_mod2", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_air_brake_mod2, "&0" );
 
@@ -384,7 +384,7 @@ static void ini_init ( void )
 
 	/* warp */
 	if ( (ent = ini_register_entry("key_warp_mod", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_warp_mod, "lshift r" );
+		ini_register_data( ent, &set.key_warp_mod, "&0" );
 	if ( (ent = ini_register_entry("warp_speed", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.warp_speed, "7.0" );
 	if ( (ent = ini_register_entry("warp_use_speed", TYPE_BOOL)) != NULL )
@@ -392,13 +392,13 @@ static void ini_init ( void )
 
 	//blinking car lights
 	if ( (ent = ini_register_entry("key_blinking_car_lights", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_blinking_car_lights, "f2" );
+		ini_register_data( ent, &set.key_blinking_car_lights, "&0" );
 	if ( (ent = ini_register_entry("enable_car_lights_at_day_time", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.enable_car_lights_at_day_time, "false" );
 
 	//keep trailer, wall collision
 	if ( (ent = ini_register_entry("key_keep_trailer", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_keep_trailer, "f1" );
+		ini_register_data( ent, &set.key_keep_trailer, "&0" );
 	if ( (ent = ini_register_entry("key_disable_Wall_Collisions", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_disable_Wall_Collisions, "&0" );
 	if ( (ent = ini_register_entry("wall_collisions_disableObjects", TYPE_BOOL)) != NULL )
@@ -408,11 +408,11 @@ static void ini_init ( void )
 
 	// repair car
 	if ( (ent = ini_register_entry("key_repair_car", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_repair_car, "1" );
+		ini_register_data( ent, &set.key_repair_car, "&0" );
 
 	// real nitro
 	if ( (ent = ini_register_entry("key_nitro", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_nitro, "np0" );
+		ini_register_data( ent, &set.key_nitro, "&0" );
 
 #ifdef __CHEAT_VEHRECORDING_H__
 	/* (vehicle) recording mod */
@@ -438,7 +438,7 @@ static void ini_init ( void )
 
 	/* nitro mod */
 	if ( (ent = ini_register_entry("key_nitro_mod", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_nitro_mod, "lalt" );
+		ini_register_data( ent, &set.key_nitro_mod, "&0" );
 	if ( (ent = ini_register_entry("nitro_high", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.nitro_high, "1.3" );
 	if ( (ent = ini_register_entry("nitro_low", TYPE_FLOAT)) != NULL )
@@ -450,43 +450,35 @@ static void ini_init ( void )
 
 	/* brake */
 	if ( (ent = ini_register_entry("key_brake_mod", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_brake_mod, "oem_2" );
+		ini_register_data( ent, &set.key_brake_mod, "&0" );
 	if ( (ent = ini_register_entry("brake_mult", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.brake_mult, "1.0" );
 
 	/* unflip */
 	if ( (ent = ini_register_entry("key_unflip", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_unflip, "delete" );
+		ini_register_data( ent, &set.key_unflip, "&0" );
 
 	/* quick turn */
 	if ( (ent = ini_register_entry("key_quick_turn_180", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_quick_turn_180, "backspace" );
+		ini_register_data( ent, &set.key_quick_turn_180, "&0" );
 	if ( (ent = ini_register_entry("key_quick_turn_left", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_quick_turn_left, "oem_4" );
+		ini_register_data( ent, &set.key_quick_turn_left, "&0" );
 	if ( (ent = ini_register_entry("key_quick_turn_right", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_quick_turn_right, "oem_6" );
+		ini_register_data( ent, &set.key_quick_turn_right, "&0" );
 
 	/* hop hop */
 	if ( (ent = ini_register_entry("key_vehicle_hop", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_vehicle_hop, "oem_3" );
+		ini_register_data( ent, &set.key_vehicle_hop, "&0" );
 	if ( (ent = ini_register_entry("vehicle_hop_speed", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.vehicle_hop_speed, "0.2" );
 
 	/* Spiders and Ninjas */
 	if ( (ent = ini_register_entry("key_spiderwheels", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_spiderwheels, "np5" );
-	/*
-	if ( (ent = ini_register_entry("key_spiderfeet", TYPE_KEY)) != NULL )
-		ini_register_data( ent, &set.key_spiderfeet, "np5" );
-	if ( (ent = ini_register_entry("key_ninjaflipfront", TYPE_KEY)) != NULL )
-		ini_register_data( ent, &set.key_ninjaflipfront, "r" );
-	if ( (ent = ini_register_entry("key_ninjaflipback", TYPE_KEY)) != NULL )
-		ini_register_data( ent, &set.key_ninjaflipback, "f" );
-	*/
+		ini_register_data( ent, &set.key_spiderwheels, "&0" );
 
 	/* OnFoot Fly */
 	if ( (ent = ini_register_entry("key_fly_player", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_fly_player, "oem_period" );
+		ini_register_data( ent, &set.key_fly_player, "&0" );
 	if ( (ent = ini_register_entry("key_fly_player_accelerate", TYPE_KEY)) != NULL )
 		ini_register_data( ent, &set.key_fly_player_accelerate, "w" );
 	if ( (ent = ini_register_entry("key_fly_player_decelerate", TYPE_KEY)) != NULL )
@@ -510,7 +502,7 @@ static void ini_init ( void )
 
 	/* misc protections */
 	if ( (ent = ini_register_entry("key_protection", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_protection, "decimal" );
+		ini_register_data( ent, &set.key_protection, "&0" );
 	if ( (ent = ini_register_entry("protection_spin_cap", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.protection_spin_cap, "0.25f" );
 	if ( (ent = ini_register_entry("protection_speed_cap", TYPE_FLOAT)) != NULL )
@@ -557,13 +549,8 @@ static void ini_init ( void )
 		ini_register_data( ent, &set.stick_accel_time, "1.0" );
 
 	/* teleport */
-	/*if ( (ent = ini_register_entry("teleport_slow", TYPE_BOOL)) != NULL )
-		ini_register_data( ent, &set.teleport_slow, "false" );
-	if ( (ent = ini_register_entry("key_slowTeleport_stop", TYPE_KEY)) != NULL )
-		ini_register_data( ent, &set.key_slowTeleport_stop, "&0" );
-	*/
 	if ( (ent = ini_register_entry("key_teleport_hist", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_teleport_hist, "p" );
+		ini_register_data( ent, &set.key_teleport_hist, "&0" );
 	if ( (ent = ini_register_entry("key_teleport", TYPE_KEYCOMBO)) != NULL )
 	{
 		for ( i = 0; i < TELEPORT_MAX; i++ )
@@ -597,41 +584,51 @@ static void ini_init ( void )
 
 	/* checkpoint */
 	if ( (ent = ini_register_entry("key_checkpoint_1", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_checkpoint_1, "np1" );
+		ini_register_data( ent, &set.key_checkpoint_1, "&0" );
 	if ( (ent = ini_register_entry("key_checkpoint_2", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_checkpoint_2, "np3" );
+		ini_register_data( ent, &set.key_checkpoint_2, "&0" );
 	if ( (ent = ini_register_entry("checkpoint_min_height", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.checkpoint_min_height, "-100.0" );
 
 	/* self destruct */
 	if ( (ent = ini_register_entry("key_self_destruct", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_self_destruct, "f3" );
+		ini_register_data( ent, &set.key_self_destruct, "&0" );
 
 	/* vehicle jumper */
 	if ( (ent = ini_register_entry("key_vehicle_jumper", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_vehicle_jumper, "home" );
+		ini_register_data( ent, &set.key_vehicle_jumper, "&0" );
 	if ( (ent = ini_register_entry("key_vehicle_occupied_jumper", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_vehicle_occupied_jumper, "end" );
+		ini_register_data( ent, &set.key_vehicle_occupied_jumper, "&0" );
 
 	/* engine toggle */
 	if ( (ent = ini_register_entry("key_engine", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_engine, "oem_1" );
+		ini_register_data( ent, &set.key_engine, "&0" );
 
 	/* auto aim */
 	if ( (ent = ini_register_entry("key_autoaim_toggle", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_autoaim_toggle, "z" );
+		ini_register_data( ent, &set.key_autoaim_toggle, "&0" );
 	if ( (ent = ini_register_entry("use_gta_autoaim", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.use_gta_autoaim, "false" );
+	if ( (ent = ini_register_entry("autoaim_target_bone", TYPE_INT)) != NULL )
+		ini_register_data( ent, &set.autoaim_target_bone, "0" );
+	if ( (ent = ini_register_entry("autoaim_max_fov", TYPE_FLOAT)) != NULL )
+		ini_register_data( ent, &set.autoaim_max_fov, "30.0" );
+	if ( (ent = ini_register_entry("autoaim_smooth", TYPE_FLOAT)) != NULL )
+		ini_register_data( ent, &set.autoaim_smooth, "0.5" );
+	if ( (ent = ini_register_entry("vehicle_gun_autoaim", TYPE_BOOL)) != NULL )
+		ini_register_data( ent, &set.vehicle_gun_autoaim, "false" );
+	if ( (ent = ini_register_entry("vehicle_gun_fov", TYPE_FLOAT)) != NULL )
+		ini_register_data( ent, &set.vehicle_gun_fov, "45.0" );
 
 	/* map */
 	if ( (ent = ini_register_entry("key_map", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_map, "m" );
+		ini_register_data( ent, &set.key_map, "&0" );
 	if ( (ent = ini_register_entry("key_map_show_vehicles", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_map_show_vehicles, "x" );
+		ini_register_data( ent, &set.key_map_show_vehicles, "&0" );
 
 	/* weapons */
 	if ( (ent = ini_register_entry("key_weapon", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_weapon, "f5" );
+		ini_register_data( ent, &set.key_weapon, "&0" );
 	if ( (ent = ini_register_entry("weapon_enabled", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.weapon_enabled, "false" );
 	if ( (ent = ini_register_entry("restore_weapons_after_death", TYPE_BOOL)) != NULL )
@@ -652,7 +649,7 @@ static void ini_init ( void )
 
 	/* money */
 	if ( (ent = ini_register_entry("key_money", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_money, "f2" );
+		ini_register_data( ent, &set.key_money, "&0" );
 	if ( (ent = ini_register_entry("money_value", TYPE_INT)) != NULL )
 		ini_register_data( ent, &set.money_value, "69" );
 	if ( (ent = ini_register_entry("money_enabled", TYPE_BOOL)) != NULL )
@@ -788,6 +785,8 @@ static void ini_init ( void )
 
 	if ( (ent = ini_register_entry("nametags_show", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.nametags_show, "false" );
+	if ( (ent = ini_register_entry("nametags_skeleton", TYPE_BOOL)) != NULL )
+		ini_register_data( ent, &set.nametags_skeleton, "true" );
 	if ( (ent = ini_register_entry("disable_line_of_sight", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.disable_line_of_sight, "false" );
 	if ( (ent = ini_register_entry("line_of_sight_dist", TYPE_FLOAT)) != NULL )
@@ -809,16 +808,16 @@ static void ini_init ( void )
 	if ( (ent = ini_register_entry("clickwarp_enabled", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.clickwarp_enabled, "false" );
 	if ( (ent = ini_register_entry("key_clickwarp_enable", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_clickwarp_enable, "mbutton" );
+		ini_register_data( ent, &set.key_clickwarp_enable, "&0" );
 	if ( (ent = ini_register_entry("key_clickwarp_click", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_clickwarp_click, "lbutton" );
+		ini_register_data( ent, &set.key_clickwarp_click, "&0" );
 
 	if ( (ent = ini_register_entry("key_player_info_list", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_player_info_list, "i" );
+		ini_register_data( ent, &set.key_player_info_list, "&0" );
 
 	/* fast exit */
 	if ( (ent = ini_register_entry("key_fast_exit", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_fast_exit, "n" );
+		ini_register_data( ent, &set.key_fast_exit, "&0" );
 
 	// anti car-jacking
 	if ( (ent = ini_register_entry("anti_carjacking", TYPE_BOOL)) != NULL )
@@ -826,7 +825,7 @@ static void ini_init ( void )
 
 	/* brakedance keys */
 	if ( (ent = ini_register_entry("key_brkd_toggle", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_brkd_toggle, "p" );
+		ini_register_data( ent, &set.key_brkd_toggle, "&0" );
 	if ( (ent = ini_register_entry("key_brkd_forward", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_brkd_forward, "i" );
 	if ( (ent = ini_register_entry("key_brkd_left", TYPE_KEYCOMBO)) != NULL )
@@ -843,29 +842,29 @@ static void ini_init ( void )
 		ini_register_data( ent, &set.brkdance_velocity, "1.0" );
 
 	if ( (ent = ini_register_entry("key_fly_vehicle", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_fly_vehicle, "oem_period" );
+		ini_register_data( ent, &set.key_fly_vehicle, "&0" );
 	if ( (ent = ini_register_entry("key_fly_vehicle_modeChange", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_fly_vehicle_modeChange, "oem_comma" );
+		ini_register_data( ent, &set.key_fly_vehicle_modeChange, "&0" );
 	if ( (ent = ini_register_entry("fly_vehicle_heliMode", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.fly_vehicle_heliMode, "false" );
 
 	if ( (ent = ini_register_entry("key_rejoin", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_rejoin, "b" );
+		ini_register_data( ent, &set.key_rejoin, "&0" );
 	if ( (ent = ini_register_entry("rejoin_delay", TYPE_INT)) != NULL )
 		ini_register_data( ent, &set.rejoin_delay, "5000" );
 
 	if ( (ent = ini_register_entry("key_vehicles_freeze", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_vehicles_freeze, "pause" );
+		ini_register_data( ent, &set.key_vehicles_freeze, "&0" );
 
 	if ( (ent = ini_register_entry("key_respawn", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_respawn, "7" );
+		ini_register_data( ent, &set.key_respawn, "&0" );
 
 	if ( (ent = ini_register_entry("key_render_player_tags", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_render_player_tags, "g" );
+		ini_register_data( ent, &set.key_render_player_tags, "&0" );
 	if ( (ent = ini_register_entry("player_tags_dist", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.player_tags_dist, "225.0" );
 	if ( (ent = ini_register_entry("key_render_vehicle_tags", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_render_vehicle_tags, "h" );
+		ini_register_data( ent, &set.key_render_vehicle_tags, "&0" );
 	if ( (ent = ini_register_entry("vehicle_tags_dist", TYPE_FLOAT)) != NULL )
 		ini_register_data( ent, &set.vehicle_tags_dist, "100.0" );
 

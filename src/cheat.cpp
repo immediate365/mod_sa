@@ -159,6 +159,7 @@ static void cheat_main_vehicle ( double time_diff )
 	cheat_handle_vehicle_repair_car( info, time_diff );
 	cheat_handle_vehicle_spiderWheels( info, time_diff );
 	cheat_handle_freezerot(info, time_diff);
+	cheat_handle_vehicle_gun_autoaim( info, time_diff );
 	//cheat_handle_vehicle_slowTeleport( info, time_diff );
 #ifdef __CHEAT_VEHRECORDING_H__
 	cheat_handle_vehicle_recording( info, time_diff );

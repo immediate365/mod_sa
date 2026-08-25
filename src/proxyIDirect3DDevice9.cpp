@@ -945,9 +945,53 @@ struct playerTagInfo
 	bool	isPastMaxDistance;
 } g_playerTagInfo[SAMP_MAX_PLAYERS];
 
-// new "Air Ride" player ESP by nuckfuts
-// this is optimized to all hell, so please don't
-// mess with it unless you completely understand it
+static void drawBoneLine(CPed *pPed, eBone bone1, eBone bone2, D3DCOLOR color)
+{
+	CVector vecPos1, vecPos2;
+	pPed->GetTransformedBonePosition(bone1, &vecPos1);
+	pPed->GetTransformedBonePosition(bone2, &vecPos2);
+
+	D3DXVECTOR3 w1(vecPos1.fX, vecPos1.fY, vecPos1.fZ);
+	D3DXVECTOR3 w2(vecPos2.fX, vecPos2.fY, vecPos2.fZ);
+	D3DXVECTOR3 s1, s2;
+
+	CalcScreenCoors(&w1, &s1);
+	CalcScreenCoors(&w2, &s2);
+
+	if (s1.z >= 1.0f && s2.z >= 1.0f)
+	{
+		render->D3DLine((int)s1.x, (int)s1.y, (int)s2.x, (int)s2.y, color);
+	}
+}
+
+static void drawPedSkeleton(CPed *pPed, D3DCOLOR color)
+{
+	if (pPed == NULL)
+	{
+		return;
+	}
+
+	drawBoneLine(pPed, BONE_HEAD, BONE_NECK, color);
+	drawBoneLine(pPed, BONE_NECK, BONE_SPINE1, color);
+	drawBoneLine(pPed, BONE_SPINE1, BONE_PELVIS, color);
+
+	drawBoneLine(pPed, BONE_NECK, BONE_LEFTSHOULDER, color);
+	drawBoneLine(pPed, BONE_LEFTSHOULDER, BONE_LEFTELBOW, color);
+	drawBoneLine(pPed, BONE_LEFTELBOW, BONE_LEFTWRIST, color);
+
+	drawBoneLine(pPed, BONE_NECK, BONE_RIGHTSHOULDER, color);
+	drawBoneLine(pPed, BONE_RIGHTSHOULDER, BONE_RIGHTELBOW, color);
+	drawBoneLine(pPed, BONE_RIGHTELBOW, BONE_RIGHTWRIST, color);
+
+	drawBoneLine(pPed, BONE_PELVIS, BONE_LEFTHIP, color);
+	drawBoneLine(pPed, BONE_LEFTHIP, BONE_LEFTKNEE, color);
+	drawBoneLine(pPed, BONE_LEFTKNEE, BONE_LEFTANKLE, color);
+
+	drawBoneLine(pPed, BONE_PELVIS, BONE_RIGHTHIP, color);
+	drawBoneLine(pPed, BONE_RIGHTHIP, BONE_RIGHTKNEE, color);
+	drawBoneLine(pPed, BONE_RIGHTKNEE, BONE_RIGHTANKLE, color);
+}
+
 void renderPlayerTags ( void )
 {
 	traceLastFunc( "renderPlayerTags()" );
@@ -1343,11 +1387,15 @@ void renderPlayerTags ( void )
 		}
 		else
 		{
-			// SA-MP not running or failed to initialize g_Players
 			vh = iterPed->GetHealth();
 			va = iterPed->GetArmor();
 		}
 
+		if ( set.nametags_skeleton )
+		{
+			D3DCOLOR skelColor = g_Players ? samp_color_get(iSAMPID, 0xFFFFFFFF) : D3DCOLOR_ARGB(255, 255, 255, 255);
+			drawPedSkeleton(iterPed, skelColor);
+		}
 
 		float hpbar = vh;
 		if ( hpbar > 100.0f )

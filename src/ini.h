@@ -94,6 +94,11 @@ struct settings
 
 	keycombo				key_autoaim_toggle;
 	int						use_gta_autoaim;
+	int						autoaim_target_bone;
+	float					autoaim_max_fov;
+	float					autoaim_smooth;
+	int						vehicle_gun_autoaim;
+	float					vehicle_gun_fov;
 
 	keycombo				key_map;
 	keycombo				key_map_show_vehicles;
@@ -282,6 +287,7 @@ struct settings
 	int						chatbox_logging;
 
 	int						nametags_show;
+	int						nametags_skeleton;
 	int						disable_line_of_sight;
 	float					line_of_sight_dist;
 	int						markers_show;

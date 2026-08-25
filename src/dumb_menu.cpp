@@ -82,6 +82,18 @@
 #define ID_CHEAT_MAP_DRAW_LINES				231
 #define ID_CHEAT_SURF						232
 #define ID_CHEAT_FREEZEROT					233
+#define ID_CHEAT_AIRBRAKE					234
+#define ID_CHEAT_ANTI_FREEZE				235
+#define ID_CHEAT_REPAIR_VEHICLE				236
+#define ID_CHEAT_UNFLIP_VEHICLE				237
+#define ID_CHEAT_SPIDERWHEELS				238
+#define ID_CHEAT_AUTOAIM					239
+#define ID_CHEAT_AUTOAIM_BONE				240
+#define ID_CHEAT_AUTOAIM_FOV				241
+#define ID_CHEAT_AUTOAIM_SMOOTH				242
+#define ID_CHEAT_VEHICLE_GUN_AUTOAIM		243
+#define ID_CHEAT_VEHICLE_GUN_FOV			244
+#define ID_CHEAT_ESP_WALLHACK				245
 
 #define ID_CHEAT_INVULN_ACTOR				0
 #define ID_CHEAT_INVULN_VEHICLE				1
@@ -1246,6 +1258,21 @@ static int menu_callback_cheats ( int op, struct menu_item *item )
 
 		case ID_CHEAT_FREEZEROT:
 			return cheat_state->vehicle.freezerot;
+
+		case ID_CHEAT_AIRBRAKE:
+			return cheat_state->actor.air_brake || cheat_state->vehicle.air_brake;
+
+		case ID_CHEAT_SPIDERWHEELS:
+			return cheat_state->vehicle.spiderWheels_on;
+
+		case ID_CHEAT_AUTOAIM:
+			return cheat_state->actor.autoaim;
+
+		case ID_CHEAT_VEHICLE_GUN_AUTOAIM:
+			return set.vehicle_gun_autoaim;
+
+		case ID_CHEAT_ESP_WALLHACK:
+			return cheat_state->render_player_tags;
 		}
 		break;
 
@@ -1353,6 +1380,83 @@ static int menu_callback_cheats ( int op, struct menu_item *item )
 			cheat_state->vehicle.freezerot ^= 1;
 			break;
 
+		case ID_CHEAT_AIRBRAKE:
+			{
+				struct actor_info *self = actor_info_get( ACTOR_SELF, 0 );
+				if ( self != NULL && self->vehicle != NULL )
+				{
+					cheat_state->vehicle.air_brake ^= 1;
+				}
+				else
+				{
+					cheat_state->actor.air_brake ^= 1;
+				}
+			}
+			break;
+
+		case ID_CHEAT_ANTI_FREEZE:
+			{
+				GTAfunc_TogglePlayerControllable(0);
+				GTAfunc_LockActor(0);
+				pGameInterface->GetCamera()->RestoreWithJumpCut();
+				struct actor_info *actor = actor_info_get( ACTOR_SELF, 0 );
+				if ( actor != NULL && !actor->pedFlags.bInVehicle )
+				{
+					GTAfunc_DisembarkInstantly();
+				}
+			}
+			break;
+
+		case ID_CHEAT_REPAIR_VEHICLE:
+			{
+				struct vehicle_info *vinfo = vehicle_info_get( VEHICLE_SELF, 0 );
+				if ( vinfo != NULL )
+				{
+					GTAfunc_RepairVehicle( vinfo );
+				}
+			}
+			break;
+
+		case ID_CHEAT_UNFLIP_VEHICLE:
+			{
+				CVehicle *cveh = getSelfCVehicle();
+				if ( cveh != NULL )
+				{
+					CMatrix mat;
+					cveh->GetMatrix( &mat );
+					mat.vUp = CVector( 0.0f, 0.0f, 1.0f );
+					mat.vRight = CVector( 1.0f, 0.0f, 0.0f );
+					mat.vFront = CVector( 0.0f, 1.0f, 0.0f );
+					cveh->SetMatrix( &mat );
+				}
+			}
+			break;
+
+		case ID_CHEAT_SPIDERWHEELS:
+			init_patchBikeFalloff();
+			cheat_state->vehicle.spiderWheels_on ^= 1;
+			break;
+
+		case ID_CHEAT_AUTOAIM:
+			cheat_state->actor.autoaim ^= 1;
+			break;
+
+		case ID_CHEAT_AUTOAIM_BONE:
+			set.autoaim_target_bone = (set.autoaim_target_bone + 1) % 3;
+			{
+				const char *bones[] = { "Head", "Chest", "Pelvis" };
+				menu_item_name_set( item, "Auto-aim target: %s", bones[set.autoaim_target_bone % 3] );
+			}
+			break;
+
+		case ID_CHEAT_VEHICLE_GUN_AUTOAIM:
+			set.vehicle_gun_autoaim ^= 1;
+			break;
+
+		case ID_CHEAT_ESP_WALLHACK:
+			cheat_state->render_player_tags ^= 1;
+			break;
+
 		default:
 			return 0;
 		}
@@ -1375,6 +1479,45 @@ static int menu_callback_cheats ( int op, struct menu_item *item )
 		case ID_CHEAT_GAME_SPEED:
 			cheat_state->game_speed += (float)mod * 0.05f;
 			menu_item_name_set( item, "Game speed: %d%%", (int)roundf(cheat_state->game_speed * 100.0f) );
+			return 1;
+
+		case ID_CHEAT_AUTOAIM_FOV:
+			set.autoaim_max_fov += (float)mod * 5.0f;
+			if ( set.autoaim_max_fov < 5.0f )
+			{
+				set.autoaim_max_fov = 5.0f;
+			}
+			if ( set.autoaim_max_fov > 180.0f )
+			{
+				set.autoaim_max_fov = 180.0f;
+			}
+			menu_item_name_set( item, "Auto-aim FOV: %.0f deg", set.autoaim_max_fov );
+			return 1;
+
+		case ID_CHEAT_AUTOAIM_SMOOTH:
+			set.autoaim_smooth += (float)mod * 0.1f;
+			if ( set.autoaim_smooth < 0.0f )
+			{
+				set.autoaim_smooth = 0.0f;
+			}
+			if ( set.autoaim_smooth > 0.9f )
+			{
+				set.autoaim_smooth = 0.9f;
+			}
+			menu_item_name_set( item, "Auto-aim Smooth: %d%%", (int)roundf(set.autoaim_smooth * 100.0f) );
+			return 1;
+
+		case ID_CHEAT_VEHICLE_GUN_FOV:
+			set.vehicle_gun_fov += (float)mod * 5.0f;
+			if ( set.vehicle_gun_fov < 10.0f )
+			{
+				set.vehicle_gun_fov = 10.0f;
+			}
+			if ( set.vehicle_gun_fov > 180.0f )
+			{
+				set.vehicle_gun_fov = 180.0f;
+			}
+			menu_item_name_set( item, "Vehicle gun FOV: %.0f deg", set.vehicle_gun_fov );
 			return 1;
 
 		case ID_CHEAT_CUSTOM_RUNSTYLE:
@@ -3270,7 +3413,26 @@ void menu_maybe_init ( void )
 	menu_item_add( menu_cheats, NULL, "Disable Water Waves", ID_CHEAT_DISABLE_WAVES, MENU_COLOR_DEFAULT, NULL );
 	menu_item_add( menu_cheats, NULL, "Surf", ID_CHEAT_SURF, MENU_COLOR_DEFAULT, NULL );
 	menu_item_add( menu_cheats, NULL, "Freeze vehicle spin", ID_CHEAT_FREEZEROT, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Airbrake", ID_CHEAT_AIRBRAKE, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Unfreeze player", ID_CHEAT_ANTI_FREEZE, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Repair vehicle", ID_CHEAT_REPAIR_VEHICLE, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Unflip vehicle", ID_CHEAT_UNFLIP_VEHICLE, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Spiderwheels", ID_CHEAT_SPIDERWHEELS, MENU_COLOR_DEFAULT, NULL );
 	menu_item_add( menu_cheats, NULL, "Draw map lines", ID_CHEAT_MAP_DRAW_LINES, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Auto-aim", ID_CHEAT_AUTOAIM, MENU_COLOR_DEFAULT, NULL );
+	{
+		const char *bones[] = { "Head", "Chest", "Pelvis" };
+		snprintf( name, sizeof(name), "Auto-aim target: %s", bones[set.autoaim_target_bone % 3] );
+		menu_item_add( menu_cheats, NULL, name, ID_CHEAT_AUTOAIM_BONE, MENU_COLOR_DEFAULT, NULL );
+	}
+	snprintf( name, sizeof(name), "Auto-aim FOV: %.0f deg", set.autoaim_max_fov );
+	menu_item_add( menu_cheats, NULL, name, ID_CHEAT_AUTOAIM_FOV, MENU_COLOR_DEFAULT, NULL );
+	snprintf( name, sizeof(name), "Auto-aim Smooth: %d%%", (int)roundf(set.autoaim_smooth * 100.0f) );
+	menu_item_add( menu_cheats, NULL, name, ID_CHEAT_AUTOAIM_SMOOTH, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Vehicle gun auto-aim", ID_CHEAT_VEHICLE_GUN_AUTOAIM, MENU_COLOR_DEFAULT, NULL );
+	snprintf( name, sizeof(name), "Vehicle gun FOV: %.0f deg", set.vehicle_gun_fov );
+	menu_item_add( menu_cheats, NULL, name, ID_CHEAT_VEHICLE_GUN_FOV, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "ESP Wallhack (Nametags & Skeleton)", ID_CHEAT_ESP_WALLHACK, MENU_COLOR_DEFAULT, NULL );
 
 	/* main menu -> cheats -> invulnerable */
 	menu_item_add( menu_cheats_inv, NULL, "Actor invulnerability", ID_CHEAT_INVULN_ACTOR, MENU_COLOR_DEFAULT, NULL );

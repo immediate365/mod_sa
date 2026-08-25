@@ -1414,7 +1414,7 @@ int actor_find_nearest_ex(int flags, std::function<bool(actor_info *)> pred)
 		if ( (info = actor_info_get(n, flags)) == NULL )
 			continue;
 
-		if ( self->base.matrix == info->base.matrix )
+		if ( self == info )
 			continue;
 
 		if (!pred(info))

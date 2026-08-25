@@ -1869,3 +1869,83 @@ void cheat_handle_freezerot(vehicle_info *vinfo, float time_diff)
 		}
 	}
 }
+
+void cheat_handle_vehicle_gun_autoaim( struct vehicle_info *vinfo, double time_diff )
+{
+	if ( !set.vehicle_gun_autoaim || vinfo == nullptr )
+		return;
+
+	// Hunter (425) or Sea Sparrow (447)
+	int model = vinfo->base.model_alt_id;
+	if ( model != 425 && model != 447 )
+		return;
+
+	// check if physically holding vehicle firing buttons
+	bool isFiring = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0 ||
+	                (GetAsyncKeyState(VK_LCONTROL) & 0x8000) != 0 ||
+	                (GetAsyncKeyState(VK_RCONTROL) & 0x8000) != 0 ||
+	                (GetAsyncKeyState(VK_LMENU) & 0x8000) != 0 ||
+	                (GetAsyncKeyState(VK_RMENU) & 0x8000) != 0;
+	if ( !isFiring )
+		return;
+
+	CCamera *pCamera = pGame->GetCamera();
+	if ( pCamera == nullptr )
+		return;
+	CCamSAInterface *pCam = (CCamSAInterface *)((CCamSA *)pCamera->GetCam(pCamera->GetActiveCam()))->GetInterface();
+	if ( pCam == nullptr )
+		return;
+
+	CVector vehPos(vinfo->base.matrix[12], vinfo->base.matrix[13], vinfo->base.matrix[14]);
+	CVector vehFront(vinfo->base.matrix[4], vinfo->base.matrix[5], vinfo->base.matrix[6]);
+
+	int nearest_id = actor_find_nearest_ex(ACTOR_ALIVE, [pCam, vehPos, vehFront](actor_info *ainfo)
+	{
+		CPed *ped = pGame->GetPools()->GetPed((DWORD *)ainfo);
+		if ( ped == nullptr )
+			return false;
+		CVector targetPos;
+		ped->GetTransformedBonePosition(BONE_HEAD, &targetPos);
+
+		// Check forward FOV angle
+		CVector dir = targetPos - vehPos;
+		float len = sqrtf(dir.fX * dir.fX + dir.fY * dir.fY + dir.fZ * dir.fZ);
+		if ( len < 0.001f )
+			return false;
+		float dot = (dir.fX * vehFront.fX + dir.fY * vehFront.fY + dir.fZ * vehFront.fZ) / len;
+		float minDot = cosf(set.vehicle_gun_fov * 0.017453292f);
+		if ( dot < minDot )
+			return false;
+
+		CVector src = pCam->Source;
+		return pGame->GetWorld()->IsLineOfSightClear(&src, &targetPos, true, false, false, true, true, false, false);
+	});
+
+	if ( nearest_id == -1 )
+		return;
+
+	struct actor_info *nearest = actor_info_get(nearest_id, ACTOR_ALIVE);
+	if ( nearest == nullptr )
+		return;
+
+	CPed *ped = pGame->GetPools()->GetPed((DWORD *)nearest);
+	if ( ped == nullptr )
+		return;
+
+	CVector targetPos;
+	ped->GetTransformedBonePosition(BONE_HEAD, &targetPos);
+
+	CVector dir = targetPos - vehPos;
+	float len = sqrtf(dir.fX * dir.fX + dir.fY * dir.fY + dir.fZ * dir.fZ);
+	if ( len < 0.001f )
+		return;
+
+	dir.fX /= len;
+	dir.fY /= len;
+	dir.fZ /= len;
+
+	// set vehicle front vector toward target
+	vinfo->base.matrix[4] = dir.fX;
+	vinfo->base.matrix[5] = dir.fY;
+	vinfo->base.matrix[6] = dir.fZ;
+}

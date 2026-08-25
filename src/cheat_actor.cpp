@@ -21,6 +21,7 @@
 
 */
 #include "main.h"
+#include "proxyIDirect3DDevice9.h"
 
 // new function to help converting from actor_info->base to CEntitySAInterface
 CEntitySAInterface *cheat_actor_GetCEntitySAInterface ( actor_info *ainfo )
@@ -68,37 +69,17 @@ void cheat_handle_actor_autoaim ( struct actor_info *info, double time_diff )
 		bool						isAimKeyFire = false, isAimKeyAimWeapon = false;
 		CControllerConfigManager	*pPadConfig = pGameInterface->GetControllerConfigManager();
 
-		// doesnt seem to work in single player with pPadConfig and keyboard input?
-		if ( pPadConfig->GetInputType() )
-		{
-			// mouse + keyboard
-			if ( KEY_DOWN(GTAfunc_gtaKeyToVirtualKey(pPadConfig->GetControllerKeyAssociatedWithAction(FIRE, MOUSE))) )
-				isAimKeyFire = true;
-			else if ( KEY_DOWN(GTAfunc_gtaKeyToVirtualKey(pPadConfig->GetControllerKeyAssociatedWithAction(FIRE, KEYBOARD))) )
-				isAimKeyFire = true;
+		isAimKeyAimWeapon = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+		isAimKeyFire = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
 
-			if ( KEY_DOWN(GTAfunc_gtaKeyToVirtualKey(pPadConfig->GetControllerKeyAssociatedWithAction(AIM_WEAPON, MOUSE))) )
-				isAimKeyAimWeapon = true;
-			else if ( KEY_DOWN(GTAfunc_gtaKeyToVirtualKey(pPadConfig->GetControllerKeyAssociatedWithAction(AIM_WEAPON, KEYBOARD))) )
-				isAimKeyAimWeapon = true;
-		}
-		else
-		{
-			// gamepad
-			if ( KEY_DOWN(GTAfunc_gtaKeyToVirtualKey(pPadConfig->GetControllerKeyAssociatedWithAction(FIRE, JOYSTICK))) )
-				isAimKeyFire = true;
-
-			if ( KEY_DOWN(GTAfunc_gtaKeyToVirtualKey(pPadConfig->GetControllerKeyAssociatedWithAction(AIM_WEAPON, JOYSTICK))) )
-				isAimKeyAimWeapon = true;
-		}
 		static int nearest_id = -1;
-		if (!isAimKeyAimWeapon)
+		if ( !isAimKeyAimWeapon && !isAimKeyFire )
 		{
 			nearest_id = -1;
 		}
 
 		// let's aim, shall we?
-		if ( cheat_state->actor.autoaim && isAimKeyFire )
+		if ( cheat_state->actor.autoaim && (isAimKeyAimWeapon || isAimKeyFire) )
 		{
 			// only for certain weapons
 			eWeaponSlot selfSlot = pPedSelf->GetCurrentWeaponSlot();
@@ -121,72 +102,136 @@ void cheat_handle_actor_autoaim ( struct actor_info *info, double time_diff )
 			float				*screenAspectRatio = (float *)0xC3EFA4;
 			float				*crosshairOffset = (float *)0xB6EC10;
 			
-			// get the camera
-			CCamera *pCamera = pGame->GetCamera();
+			eBone targetBone = BONE_HEAD;
+			if ( set.autoaim_target_bone == 1 )
+			{
+				targetBone = BONE_UPPERTORSO;
+			}
+			else if ( set.autoaim_target_bone == 2 )
+			{
+				targetBone = BONE_PELVIS;
+			}
 
-			// grab the active cam
+			CCamera *pCamera = pGame->GetCamera();
 			CCamSAInterface *pCam = (CCamSAInterface *)((CCamSA *)pCamera->GetCam(pCamera->GetActiveCam()))->GetInterface();
 
-			if (nearest_id == -1)
+			auto wrapAngle = [](float angle) -> float
 			{
-				nearest_id = actor_find_nearest_ex(ACTOR_ALIVE, [pCam](actor_info *ainfo)
+				while ( angle > (float)M_PI ) angle -= (float)(2.0 * M_PI);
+				while ( angle < -(float)M_PI ) angle += (float)(2.0 * M_PI);
+				return angle;
+			};
+
+			auto isValidTarget = [pCam, targetBone](actor_info *ainfo) -> bool
+			{
+				CVector src = pCam->Source;
+				CPed *ped = pGame->GetPools()->GetPed((DWORD *)ainfo);
+				if ( ped == nullptr )
 				{
-					CVector src = pCam->Source;
-					CPed *ped = pGame->GetPools()->GetPed((DWORD *)ainfo);
-					if (ped == nullptr)
+					return false;
+				}
+
+				CVector targetPos;
+				ped->GetTransformedBonePosition(targetBone, &targetPos);
+
+				if ( set.autoaim_max_fov < 180.0f )
+				{
+					D3DXVECTOR3 wPos(targetPos.fX, targetPos.fY, targetPos.fZ);
+					D3DXVECTOR3 sPos;
+					CalcScreenCoors(&wPos, &sPos);
+					if ( sPos.z < 1.0f )
+					{
 						return false;
+					}
+					float screenCenterX = (float)pPresentParam.BackBufferWidth / 2.0f;
+					float screenCenterY = (float)pPresentParam.BackBufferHeight / 2.0f;
+					float dx = sPos.x - screenCenterX;
+					float dy = sPos.y - screenCenterY;
+					float distPx = sqrtf(dx * dx + dy * dy);
+					float maxPx = (set.autoaim_max_fov / 90.0f) * screenCenterX;
+					if ( distPx > maxPx )
+					{
+						return false;
+					}
+				}
 
-					// get the head position
-					CVector head;
-					ped->GetTransformedBonePosition(BONE_HEAD, &head);
+				return pGame->GetWorld()->IsLineOfSightClear(&src, &targetPos, true, false, false, true, true, false, false);
+			};
 
-					// check is head in sight
-					return pGame->GetWorld()->IsLineOfSightClear(&src, &head, true, false, false, true, true, false, false);
-				});
+			if ( nearest_id != -1 )
+			{
+				struct actor_info *curr = actor_info_get(nearest_id, ACTOR_ALIVE);
+				if ( curr == nullptr || !isValidTarget(curr) )
+				{
+					nearest_id = -1;
+				}
 			}
-			if (nearest_id == -1)
-				return;
 
-			if ((nearest = actor_info_get(nearest_id, ACTOR_ALIVE)) == nullptr)
+			if ( nearest_id == -1 )
+			{
+				nearest_id = actor_find_nearest_ex(ACTOR_ALIVE, isValidTarget);
+			}
+
+			if ( nearest_id == -1 )
+			{
+				return;
+			}
+
+			if ( (nearest = actor_info_get(nearest_id, ACTOR_ALIVE)) == nullptr )
 			{
 				nearest_id = -1;
 				return;
 			}
 
 			CPed *ped = pGame->GetPools()->GetPed((DWORD *)nearest);
-			if (ped == nullptr)
+			if ( ped == nullptr )
 			{
 				nearest_id = -1;
 				return;
 			}
 
-			// get the head position
-			CVector head;
-			ped->GetTransformedBonePosition(BONE_HEAD, &head);
+			CVector targetPos;
+			ped->GetTransformedBonePosition(targetBone, &targetPos);
 
-			// calculate distance vector
-			vect = pCam->Source - head;
-			
-			if (pCam->Mode == 53 || pCam->Mode == 55) // 3rd person mode
+			vect = pCam->Source - targetPos;
+
+			if ( pCam->Mode == 53 || pCam->Mode == 55 )
 			{
-				// weird shit
 				float mult = tan(pCam->FOV * 0.5f * 0.017453292f);
 				fz = M_PI - atan2(1.0f, mult * ((0.5f - crosshairOffset[0] + 0.5f - crosshairOffset[0]) * (1.0f / *screenAspectRatio)));
 				fx = M_PI - atan2(1.0f, mult * (crosshairOffset[1] - 0.5f + crosshairOffset[1] - 0.5f));
 			}
 			else
 			{
-				fx = fz = M_PI / 2;
+				fx = fz = M_PI / 2.0f;
 			}
-			// x angle
+
 			float dist = sqrt(vect.fX * vect.fX + vect.fY * vect.fY);
 			az = atan2f(dist, vect.fZ);
+			ax = atan2f(vect.fY, -vect.fX) - M_PI / 2.0f;
 
-			// z angle
-			ax = atan2f(vect.fY, -vect.fX) - M_PI / 2;
+			float targetAlpha = az - fz;
+			float targetBeta = -(ax - fx);
 
-			pCam->Alpha = (az - fz);
-			pCam->Beta = -(ax - fx);
+			float diffAlpha = wrapAngle(targetAlpha - pCam->Alpha);
+			float diffBeta = wrapAngle(targetBeta - pCam->Beta);
+
+			if ( set.autoaim_smooth <= 0.0f || set.autoaim_smooth >= 1.0f )
+			{
+				pCam->Alpha = pCam->Alpha + diffAlpha;
+				pCam->Beta = pCam->Beta + diffBeta;
+			}
+			else
+			{
+				float speed = (float)time_diff * (1.0f - set.autoaim_smooth) * 25.0f;
+				if ( speed > 1.0f )
+				{
+					speed = 1.0f;
+				}
+				pCam->Alpha += diffAlpha * speed;
+				pCam->Beta += diffBeta * speed;
+			}
+
 			pCam->AlphaSpeed = 0.0f;
 			pCam->BetaSpeed = 0.0f;
 

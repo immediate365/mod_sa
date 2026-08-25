@@ -20,6 +20,8 @@
 	along with mod_sa.  If not, see <http://www.gnu.org/licenses/>.
 
 */
+#pragma once
+
 class proxyIDirect3DDevice9 : public IDirect3DDevice9
 {
 public:
@@ -191,3 +193,4 @@ extern D3DPRESENT_PARAMETERS	pPresentParam;	// updated after a successful Reset(
 
 // functions
 void							toggleWindowedMode ( void );
+void							CalcScreenCoors ( D3DXVECTOR3 *vecWorld, D3DXVECTOR3 *vecScreen );
