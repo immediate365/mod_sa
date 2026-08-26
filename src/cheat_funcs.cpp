@@ -1432,6 +1432,69 @@ int actor_find_nearest_ex(int flags, std::function<bool(actor_info *)> pred)
 	return id_nearest;
 }
 
+int actor_find_best_autoaim_target(eBone targetBone, float maxFovDeg, float *outDistPx)
+{
+	struct actor_info *self = actor_info_get(ACTOR_SELF, 0);
+	if ( pool_actor == nullptr || self == nullptr )
+		return -1;
+
+	CCamera *pCamera = pGame->GetCamera();
+	if ( pCamera == nullptr )
+		return -1;
+	CCamSAInterface *pCam = (CCamSAInterface *)((CCamSA *)pCamera->GetCam(pCamera->GetActiveCam()))->GetInterface();
+	if ( pCam == nullptr )
+		return -1;
+
+	float screenCenterX = (float)pPresentParam.BackBufferWidth / 2.0f;
+	float screenCenterY = (float)pPresentParam.BackBufferHeight / 2.0f;
+	float maxPx = (maxFovDeg / 90.0f) * screenCenterX;
+
+	int best_id = -1;
+	float min_dist_px = 1e9f;
+
+	for ( int n = 0; n < pool_actor->size; n++ )
+	{
+		struct actor_info *info = actor_info_get(n, ACTOR_ALIVE);
+		if ( info == nullptr || info == self )
+			continue;
+
+		CPed *ped = pGame->GetPools()->GetPed((DWORD *)info);
+		if ( ped == nullptr )
+			continue;
+
+		CVector targetPos;
+		ped->GetTransformedBonePosition(targetBone, &targetPos);
+
+		D3DXVECTOR3 wPos(targetPos.fX, targetPos.fY, targetPos.fZ);
+		D3DXVECTOR3 sPos;
+		CalcScreenCoors(&wPos, &sPos);
+		if ( sPos.z < 1.0f )
+			continue;
+
+		float dx = sPos.x - screenCenterX;
+		float dy = sPos.y - screenCenterY;
+		float distPx = sqrtf(dx * dx + dy * dy);
+
+		if ( maxFovDeg < 180.0f && distPx > maxPx )
+			continue;
+
+		CVector src = pCam->Source;
+		if ( !pGame->GetWorld()->IsLineOfSightClear(&src, &targetPos, true, false, false, true, true, false, false) )
+			continue;
+
+		if ( distPx < min_dist_px )
+		{
+			min_dist_px = distPx;
+			best_id = n;
+		}
+	}
+
+	if ( outDistPx )
+		*outDistPx = min_dist_px;
+
+	return best_id;
+}
+
 struct vehicle_info *actor_vehicle_get ( const struct actor_info *info )
 {
 	if ( info->state == ACTOR_STATE_DRIVING && !isBadPtr_GTA_pVehicle(info->vehicle) )

@@ -94,6 +94,10 @@
 #define ID_CHEAT_VEHICLE_GUN_AUTOAIM		243
 #define ID_CHEAT_VEHICLE_GUN_FOV			244
 #define ID_CHEAT_ESP_WALLHACK				245
+#define ID_CHEAT_STREAMER_MODE				247
+#define ID_CHEAT_CLICKWARP					248
+#define ID_CHEAT_NOCOLS_WALLS				249
+#define ID_CHEAT_DISABLE_SAMP_OBJECTS		250
 
 #define ID_CHEAT_INVULN_ACTOR				0
 #define ID_CHEAT_INVULN_VEHICLE				1
@@ -1273,6 +1277,18 @@ static int menu_callback_cheats ( int op, struct menu_item *item )
 
 		case ID_CHEAT_ESP_WALLHACK:
 			return cheat_state->render_player_tags;
+
+		case ID_CHEAT_STREAMER_MODE:
+			return cheat_state->streamer_mode;
+
+		case ID_CHEAT_CLICKWARP:
+			return set.clickwarp_enabled;
+
+		case ID_CHEAT_NOCOLS_WALLS:
+			return cheat_state->_generic.nocols_walls_enabled;
+
+		case ID_CHEAT_DISABLE_SAMP_OBJECTS:
+			return set.wall_collisions_disableObjects;
 		}
 		break;
 
@@ -1455,6 +1471,26 @@ static int menu_callback_cheats ( int op, struct menu_item *item )
 
 		case ID_CHEAT_ESP_WALLHACK:
 			cheat_state->render_player_tags ^= 1;
+			break;
+
+		case ID_CHEAT_STREAMER_MODE:
+			cheat_state->streamer_mode ^= 1;
+			break;
+
+		case ID_CHEAT_CLICKWARP:
+			set.clickwarp_enabled ^= 1;
+			break;
+
+		case ID_CHEAT_NOCOLS_WALLS:
+			cheat_state->_generic.nocols_walls_enabled ^= 1;
+			if ( cheat_state->_generic.nocols_walls_enabled )
+				patcher_install( &patch_NoColsWalls );
+			else
+				patcher_remove( &patch_NoColsWalls );
+			break;
+
+		case ID_CHEAT_DISABLE_SAMP_OBJECTS:
+			set.wall_collisions_disableObjects ^= 1;
 			break;
 
 		default:
@@ -3433,6 +3469,10 @@ void menu_maybe_init ( void )
 	snprintf( name, sizeof(name), "Vehicle gun FOV: %.0f deg", set.vehicle_gun_fov );
 	menu_item_add( menu_cheats, NULL, name, ID_CHEAT_VEHICLE_GUN_FOV, MENU_COLOR_DEFAULT, NULL );
 	menu_item_add( menu_cheats, NULL, "ESP Wallhack (Nametags & Skeleton)", ID_CHEAT_ESP_WALLHACK, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Streamer Mode (Hide HUD/Overlays)", ID_CHEAT_STREAMER_MODE, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "ClickWarp", ID_CHEAT_CLICKWARP, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Disable wall collisions", ID_CHEAT_NOCOLS_WALLS, MENU_COLOR_DEFAULT, NULL );
+	menu_item_add( menu_cheats, NULL, "Disable SA-MP objects", ID_CHEAT_DISABLE_SAMP_OBJECTS, MENU_COLOR_DEFAULT, NULL );
 
 	/* main menu -> cheats -> invulnerable */
 	menu_item_add( menu_cheats_inv, NULL, "Actor invulnerability", ID_CHEAT_INVULN_ACTOR, MENU_COLOR_DEFAULT, NULL );

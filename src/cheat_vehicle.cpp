@@ -1899,27 +1899,41 @@ void cheat_handle_vehicle_gun_autoaim( struct vehicle_info *vinfo, double time_d
 	CVector vehPos(vinfo->base.matrix[12], vinfo->base.matrix[13], vinfo->base.matrix[14]);
 	CVector vehFront(vinfo->base.matrix[4], vinfo->base.matrix[5], vinfo->base.matrix[6]);
 
-	int nearest_id = actor_find_nearest_ex(ACTOR_ALIVE, [pCam, vehPos, vehFront](actor_info *ainfo)
+	int nearest_id = -1;
+	float max_dot = -1.0f;
+
+	for ( int n = 0; n < pool_actor->size; n++ )
 	{
+		struct actor_info *ainfo = actor_info_get(n, ACTOR_ALIVE);
+		if ( ainfo == nullptr || ainfo == actor_info_get(ACTOR_SELF, 0) )
+			continue;
+
 		CPed *ped = pGame->GetPools()->GetPed((DWORD *)ainfo);
 		if ( ped == nullptr )
-			return false;
+			continue;
+
 		CVector targetPos;
 		ped->GetTransformedBonePosition(BONE_HEAD, &targetPos);
 
-		// Check forward FOV angle
 		CVector dir = targetPos - vehPos;
 		float len = sqrtf(dir.fX * dir.fX + dir.fY * dir.fY + dir.fZ * dir.fZ);
 		if ( len < 0.001f )
-			return false;
+			continue;
 		float dot = (dir.fX * vehFront.fX + dir.fY * vehFront.fY + dir.fZ * vehFront.fZ) / len;
 		float minDot = cosf(set.vehicle_gun_fov * 0.017453292f);
 		if ( dot < minDot )
-			return false;
+			continue;
 
 		CVector src = pCam->Source;
-		return pGame->GetWorld()->IsLineOfSightClear(&src, &targetPos, true, false, false, true, true, false, false);
-	});
+		if ( !pGame->GetWorld()->IsLineOfSightClear(&src, &targetPos, true, false, false, true, true, false, false) )
+			continue;
+
+		if ( dot > max_dot )
+		{
+			max_dot = dot;
+			nearest_id = n;
+		}
+	}
 
 	if ( nearest_id == -1 )
 		return;

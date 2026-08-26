@@ -1000,8 +1000,8 @@ void renderPlayerTags ( void )
 	if ( gta_menu_active() )
 		return;
 
-	// Exit this function and enable samp nametags, if panic key
-	if ( cheat_state->_generic.cheat_panic_enabled || !cheat_state->render_player_tags )
+	// Exit this function and enable samp nametags, if panic key or streamer mode
+	if ( cheat_state->_generic.cheat_panic_enabled || !cheat_state->render_player_tags || cheat_state->streamer_mode )
 	{
 		if ( g_dwSAMP_Addr && g_SAMP )
 		{
@@ -3256,18 +3256,20 @@ void renderSAMP ( void )
 			g_SAMP->pSettings->iPlayerMarkersMode = PLAYER_MARKERS_MODE_GLOBAL;
 
 		g_SAMP->pSettings->fNameTagsDistance = set.line_of_sight_dist;
-		if ( cheat_state->_generic.pickuptexts )
-			RenderPickupTexts();
-		if ( cheat_state->_generic.objecttexts )
-			RenderObjectTexts();
-		if ( cheat_state->player_info_list )
-			renderPlayerInfoList();
-
-		renderKillList();
-		renderChat();
-		renderScoreList();
-		renderTextLabels();
-		clickWarp();
+		if ( !cheat_state->streamer_mode )
+		{
+			if ( cheat_state->_generic.pickuptexts )
+				RenderPickupTexts();
+			if ( cheat_state->_generic.objecttexts )
+				RenderObjectTexts();
+			if ( cheat_state->player_info_list )
+				renderPlayerInfoList();
+			renderKillList();
+			renderChat();
+			renderScoreList();
+			renderTextLabels();
+			clickWarp();
+		}
 
 		if ( iViewingInfoPlayer != -1 )
 		{
@@ -3740,7 +3742,7 @@ void renderHandler()
 	{
 		static int	game_inited;
 
-		if ( set.d3dtext_hud )
+		if ( set.d3dtext_hud && !cheat_state->streamer_mode )
 		{
 			if ( cheat_panic() || cheat_state->state == CHEAT_STATE_NONE )
 			{

@@ -466,6 +466,7 @@ int									vehicle_find_nearest ( int flags );
 int									vehicle_filter_flags ( vehicle_info *info, int flags );
 int									actor_find_nearest ( int flags );
 int									actor_find_nearest_ex(int flags, std::function<bool(actor_info *)> pred);
+int									actor_find_best_autoaim_target(eBone targetBone, float maxFovDeg, float *outDistPx = nullptr);
 
 struct vehicle_info					*actor_vehicle_get ( const struct actor_info *info );
 void								SetCloudsEnabled ( int iEnabled );

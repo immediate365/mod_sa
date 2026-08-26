@@ -465,8 +465,11 @@ bool OnSendPacket(BitStream *parameters, PacketPriority priority, PacketReliabil
 	{
 		uint8_t packetId;
 		parameters->Read(packetId);
+		parameters->ResetReadPointer();
+
 		if (set.netPatchAssoc[packetId][OUTCOMING_PACKET] != nullptr && set.netPatchAssoc[packetId][OUTCOMING_PACKET]->enabled)
 			return false;
+
 	}
 	return true;
 }

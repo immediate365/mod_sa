@@ -289,6 +289,7 @@ struct cheat_state
 	int							player_info_list;
 	int							render_player_tags;
 	int							render_vehicle_tags;
+	int							streamer_mode;
 };
 
 struct pool

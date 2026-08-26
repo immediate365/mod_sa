@@ -169,7 +169,7 @@ void cheat_handle_actor_autoaim ( struct actor_info *info, double time_diff )
 
 			if ( nearest_id == -1 )
 			{
-				nearest_id = actor_find_nearest_ex(ACTOR_ALIVE, isValidTarget);
+				nearest_id = actor_find_best_autoaim_target(targetBone, set.autoaim_max_fov);
 			}
 
 			if ( nearest_id == -1 )

@@ -808,9 +808,9 @@ static void ini_init ( void )
 	if ( (ent = ini_register_entry("clickwarp_enabled", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.clickwarp_enabled, "false" );
 	if ( (ent = ini_register_entry("key_clickwarp_enable", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_clickwarp_enable, "&0" );
+		ini_register_data( ent, &set.key_clickwarp_enable, "mbutton" );
 	if ( (ent = ini_register_entry("key_clickwarp_click", TYPE_KEYCOMBO)) != NULL )
-		ini_register_data( ent, &set.key_clickwarp_click, "&0" );
+		ini_register_data( ent, &set.key_clickwarp_click, "lbutton" );
 
 	if ( (ent = ini_register_entry("key_player_info_list", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_player_info_list, "&0" );
@@ -919,6 +919,8 @@ static void ini_init ( void )
 
 	if ( (ent = ini_register_entry("key_panic", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_panic, "f12" );
+	if ( (ent = ini_register_entry("key_streamer_mode", TYPE_KEYCOMBO)) != NULL )
+		ini_register_data( ent, &set.key_streamer_mode, "&0" );
 
 	if ( (ent = ini_register_entry("custom_runanimation_enabled", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.custom_runanimation_enabled, "true" );
@@ -969,7 +971,7 @@ static void ini_init ( void )
 	if ( (ent = ini_register_entry("key_freezerot", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_freezerot, "&0" );
 	if ( (ent = ini_register_entry("map_draw_lines", TYPE_BOOL)) != NULL )
-		ini_register_data( ent, &set.map_draw_lines, "true" );
+		ini_register_data( ent, &set.map_draw_lines, "false" );
 	if ( (ent = ini_register_entry("hud_indicator_surf", TYPE_BOOL)) != NULL )
 		ini_register_data( ent, &set.hud_indicator_surf, "true" );
 	if ( (ent = ini_register_entry("hud_indicator_freezerot", TYPE_BOOL)) != NULL )

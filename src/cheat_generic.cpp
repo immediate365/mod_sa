@@ -42,6 +42,12 @@ int cheat_panic ( void )
 		pstate_deathlist = 0, // deathlist
 		pstate_extragm = 0; // extra godmode
 
+	if ( KEYCOMBO_PRESSED(set.key_streamer_mode) )
+	{
+		cheat_state->streamer_mode ^= 1;
+		cheat_state_text( "Streamer Mode: %s", cheat_state->streamer_mode ? "ON" : "OFF" );
+	}
+
 	if ( KEYCOMBO_PRESSED(set.key_panic) )
 	{
 		// toggle panic
