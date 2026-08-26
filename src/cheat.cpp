@@ -216,11 +216,18 @@ void cheat_hook ( HWND wnd )
 		// refreshes any cheat_state stuff set from the INI
 		ini_load_setSettings();
 
-		/* install patches from the .ini file */
-		for ( i = 0; i < INI_PATCHES_MAX; i++ )
+		if ( set.start_panic )
 		{
-			if ( set.patch[i].name != nullptr && set.patch[i].ini_auto )
-				patcher_install( &set.patch[i] );
+			cheat_panic_init();
+		}
+		else
+		{
+			/* install patches from the .ini file */
+			for ( i = 0; i < INI_PATCHES_MAX; i++ )
+			{
+				if ( set.patch[i].name != nullptr && set.patch[i].ini_auto )
+					patcher_install( &set.patch[i] );
+			}
 		}
 
 		if ( g_dwSAMP_Addr != NULL )

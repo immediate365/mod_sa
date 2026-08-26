@@ -357,6 +357,7 @@ struct settings
 	struct patch_set		sampPatch[INI_SAMPPATCHES_MAX];
 
 	keycombo				key_panic;
+	int						start_panic;
 	keycombo				key_streamer_mode;
 
 	int						custom_runanimation_enabled;

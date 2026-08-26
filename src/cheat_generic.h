@@ -27,6 +27,7 @@ struct gta_cheat
 };
 
 int		cheat_panic ( void );
+void	cheat_panic_init ( void );
 void	cheat_prevent_freeze ( void );
 void	cheat_teleport ( const float pos[3], int interior_id );
 void	cheat_teleport_nearest_car ( void );

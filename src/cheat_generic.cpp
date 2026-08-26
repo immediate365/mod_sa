@@ -22,25 +22,43 @@
 */
 #include "main.h"
 
+static int	pstate_map = 0, // m0d's map
+	pstate_d3dtext_hud = 0, // hud bar
+	pstate_actor_hp_nSP = 0, // "Extra actor invincibility" patch (invulnerable single player enemies)
+	pstate_actor_hp_SP = 0, // "Extra actor invincibility2" patch (no problems in SP)
+	pstate_vehicle_hp = 0, // vehicle hp patch
+	pstate_generic_menu = 0, // m0d's menu
+	pstate_infnos = 0, // infinite NOS
+	pstate_ini[INI_PATCHES_MAX],
+	pstate_chat = 0, // chat
+	pstate_deathlist = 0, // deathlist
+	pstate_extragm = 0; // extra godmode
+
+void cheat_panic_init ( void )
+{
+	if ( cheat_state != NULL )
+	{
+		cheat_state->_generic.cheat_panic_enabled = 1;
+		pstate_d3dtext_hud = set.d3dtext_hud;
+		set.d3dtext_hud = 0;
+		pstate_map = cheat_state->_generic.map;
+		cheat_state->_generic.map = 0;
+
+		for ( int i = 0; i < INI_PATCHES_MAX; i++ )
+		{
+			if ( set.patch[i].name != nullptr && set.patch[i].ini_auto )
+			{
+				pstate_ini[i] = 1;
+			}
+		}
+	}
+}
+
 int cheat_panic ( void )
 {
 	traceLastFunc( "cheat_panic()" );
 
-	static int	pstate_map = 0, // m0d's map
-		pstate_d3dtext_hud = 0, // hud bar
-		pstate_actor_hp_nSP = 0, // "Extra actor invincibility" patch (invulnerable single player enemies)
-		pstate_actor_hp_SP = 0, // "Extra actor invincibility2" patch (no problems in SP)
-		pstate_vehicle_hp = 0, // vehicle hp patch
-		pstate_generic_menu = 0, // m0d's menu
-		pstate_infnos = 0, // infinite NOS
-		pstate_ini[INI_PATCHES_MAX],
-		pstate_dummy_aligner; // this should all be a structure, static = DOING IT WRONG
 	int			i;
-
-	// sa-mp related
-	static int	pstate_chat = 0, // chat
-		pstate_deathlist = 0, // deathlist
-		pstate_extragm = 0; // extra godmode
 
 	if ( KEYCOMBO_PRESSED(set.key_streamer_mode) )
 	{
@@ -130,17 +148,6 @@ int cheat_panic ( void )
 				}
 			}
 
-			// turn off kill & chat
-			if ( g_DeathList != NULL )
-			{
-				pstate_deathlist = g_DeathList->iEnabled;
-				g_DeathList->iEnabled = 1;
-			}
-			if ( g_Chat != NULL )
-			{
-				pstate_chat = g_Chat->iChatWindowMode;
-				g_Chat->iChatWindowMode = 2;
-			}
 			pstate_extragm = set.enable_extra_godmode;
 			set.enable_extra_godmode = 0;
 		}
@@ -186,16 +193,6 @@ int cheat_panic ( void )
 			{
 				if ( pstate_ini[i] )
 					patcher_install( &set.patch[i] );
-			}
-
-			// restore kill & chat
-			if ( g_DeathList != NULL )
-			{
-				g_DeathList->iEnabled = pstate_deathlist;
-			}
-			if ( g_Chat != NULL )
-			{
-				g_Chat->iChatWindowMode = pstate_chat;
 			}
 
 			// restore extra invincibility mode state

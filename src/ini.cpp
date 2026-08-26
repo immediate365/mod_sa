@@ -919,6 +919,8 @@ static void ini_init ( void )
 
 	if ( (ent = ini_register_entry("key_panic", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_panic, "f12" );
+	if ( (ent = ini_register_entry("start_panic", TYPE_BOOL)) != NULL )
+		ini_register_data( ent, &set.start_panic, "true" );
 	if ( (ent = ini_register_entry("key_streamer_mode", TYPE_KEYCOMBO)) != NULL )
 		ini_register_data( ent, &set.key_streamer_mode, "&0" );
 
